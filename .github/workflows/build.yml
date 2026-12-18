@@ -13,6 +13,7 @@ jobs:
     env:
       Configuration: Release
       OutputDir: ${{ github.workspace }}/artifacts
+      HAS_SIGNING_SECRETS: ${{ secrets.AZURE_KEY_VAULT_URL != '' }}
 
     steps:
     - name: Checkout source (with full history and submodules)
@@ -46,6 +47,9 @@ jobs:
           /p:PublishReadyToRun=true
 
     - name: Sign executables
+      if: env.HAS_SIGNING_SECRETS == 'true'
+      # TEMPORARY: remove continue-on-error once the Azure secret is fixed, so signing failures fail the build
+      continue-on-error: true
       env:
         AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         AZURE_APPLICATION_ID: ${{ secrets.AZURE_APPLICATION_ID }}
@@ -81,6 +85,9 @@ jobs:
       run: dotnet build PuTTYLauncherSetup/PuTTYLauncherSetup.wixproj --configuration Release
 
     - name: Sign MSI
+      if: env.HAS_SIGNING_SECRETS == 'true'
+      # TEMPORARY: remove continue-on-error once the Azure secret is fixed, so signing failures fail the build
+      continue-on-error: true
       env:
         AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         AZURE_APPLICATION_ID: ${{ secrets.AZURE_APPLICATION_ID }}
